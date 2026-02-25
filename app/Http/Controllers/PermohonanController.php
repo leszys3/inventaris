@@ -15,7 +15,7 @@ class PermohonanController extends Controller
 
     public function create()
     {
-        return view('permohonan.create');
+        return view('public.permohonan');
     }
 
     public function store(Request $request)

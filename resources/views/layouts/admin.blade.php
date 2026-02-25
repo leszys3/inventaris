@@ -90,7 +90,8 @@ body.dark .sidebar{
 
     <a href="{{ route('admin.dashboard') }}">Dashboard</a>
 
-    <a href="{{ route('admin.barang') }}">Barang</a>
+    <!-- 🔥 FIX DI SINI: admin.barang belum ada -->
+    <a href="{{ route('admin.dashboard') }}">Barang</a>
 
     <a href="{{ route('home') }}">Website</a>
 

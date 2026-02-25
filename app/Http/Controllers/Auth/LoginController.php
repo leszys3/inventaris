@@ -19,27 +19,38 @@ class LoginController extends Controller
 
         if (Auth::attempt($credentials)) {
 
+            $request->session()->regenerate(); // 🔥 penting untuk session
+
             $user = Auth::user();
 
-            if ($user->hasRole('admin') || $user->hasRole('super_admin')) {
-                return redirect('/admin/dashboard');
+            // 🔥 Redirect berdasarkan role (lebih aman pakai route())
+            if ($user->hasRole('super_admin')) {
+                return redirect()->route('super.admin.dashboard');
+            }
+
+            if ($user->hasRole('admin')) {
+                return redirect()->route('admin.dashboard');
             }
 
             if ($user->hasRole('user')) {
-                return redirect('/user/dashboard');
+                return redirect()->route('dashboard');
             }
 
-            return redirect('/');
+            return redirect()->route('home');
         }
 
         return back()->withErrors([
             'email' => 'Email atau password salah.'
-        ]);
+        ])->withInput();
     }
 
     public function logout(Request $request)
     {
         Auth::logout();
-        return redirect('/');
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home');
     }
 }
