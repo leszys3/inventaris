@@ -1,0 +1,15 @@
+/node_modules
+/vendor
+/.env
+/.env.*
+/storage/*.key
+/storage/app/*
+/storage/framework/*
+/storage/logs/*
+/bootstrap/cache/*
+/database/database.sqlite
+/public/storage
+.idea
+.vscode
+.DS_Store
+Thumbs.db
