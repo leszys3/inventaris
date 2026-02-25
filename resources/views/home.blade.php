@@ -332,9 +332,10 @@ font-size:13px;
 
       <span class="topbar-dot"></span>
 
-      <a class="topbar-item" href="mailto:divtik@instansi.go.id">
+      <a class="topbar-item" href="mailto:  bagjiansis@divtik.com
+">
         <i class="bi bi-envelope"></i>
-        divtik@instansi.go.id
+        bagjiansis@divtik.com
       </a>
 
       <span class="topbar-dot"></span>
@@ -477,7 +478,7 @@ Seluruh aktivitas tercatat untuk akuntabilitas.
 </section>
 
 <footer>
-©️ 2025 DIVTIK BAGJIANSIS — Sistem Inventaris Barang
+©️ 2026 DIVTIK BAGJIANSIS — Sistem Inventaris Barang
 </footer>
 
 <script>
