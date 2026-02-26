@@ -1,14 +1,28 @@
-@extends('super_admin.layout')
+@php
+  $isSuper = auth()->user()->role === 'super_admin';
+  $layout  = $isSuper ? 'super_admin.layout' : 'admin.layout';
+@endphp
+
+@extends($layout)
 
 @section('title','Profil')
+@section('topbar_tittle', $isSuper ? 'Profil - Super Admin' : 'Profil - Admin')
 
 @section('content')
+
+@php
+  $backUrl = $isSuper ? route('super.admin.dashboard') : route('admin.dashboard');
+@endphp
 
 <div class="d-flex justify-content-between align-items-center mb-4">
   <div>
     <h4 class="fw-bold mb-1">Profil Saya</h4>
     <small class="text-muted">Ubah nama, email, dan password dari sini.</small>
   </div>
+
+  <a href="{{ $backUrl }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left"></i> Kembali
+  </a>
 </div>
 
 {{-- ALERT --}}

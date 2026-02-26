@@ -418,7 +418,7 @@ display:inline-block !important;
 </div>
 
 <div class="topbar">
-  <div class="topbar-title">Data Inventaris BAGJIANSIS</div>
+  <div class="topbar-title">@yield('topbar_title', 'Data Inventaris BAGJIANSIS')</div>
 
   <div class="profile-box" id="profileBox" onclick="toggleProfile()">
     <i class="bi bi-person-circle fs-5"></i>

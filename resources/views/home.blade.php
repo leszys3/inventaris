@@ -327,7 +327,7 @@ font-size:13px;
     <div class="topbar-inner">
       <span class="topbar-item">
         <i class="bi bi-geo-alt"></i>
-        Jl. babayo No. 3, Kebayoran Baru, Jakarta Selatan 
+        Jl. Trunojoyo No. 3, Kebayoran Baru, Jakarta Selatan 
       </span>
 
       <span class="topbar-dot"></span>

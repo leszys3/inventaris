@@ -16,7 +16,7 @@ class ProfileUpdateRequest extends FormRequest
             'email' => [
                 'required',
                 'string',
-                'lowercase',
+                // 'lowercase', // ✅ DIHAPUS supaya email boleh huruf besar/kecil
                 'email',
                 'max:255',
                 'ends_with:.com',

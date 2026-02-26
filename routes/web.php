@@ -7,10 +7,12 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\PermohonanController;
+
 use App\Http\Controllers\SuperAdmin\PersonelController;
 use App\Http\Controllers\SuperAdmin\PersonelUmumController;
 use App\Http\Controllers\SuperAdmin\ActivityLogController;
 use App\Http\Controllers\SuperAdmin\KategoriController;
+
 use App\Http\Controllers\Admin\DashboardController;
 
 use App\Models\Barang;
@@ -23,18 +25,15 @@ use App\Models\ActivityLog;
 | HOME (PUBLIC)
 |--------------------------------------------------------------------------
 */
-
 Route::get('/', function () {
     return view('home');
 })->name('home');
-
 
 /*
 |--------------------------------------------------------------------------
 | PUBLIC AREA
 |--------------------------------------------------------------------------
 */
-
 Route::get('/barang', [BarangController::class, 'publicIndex'])
     ->name('barang.public');
 
@@ -50,13 +49,11 @@ Route::get('/cek-status', [PermohonanController::class, 'cekForm'])
 Route::post('/cek-status', [PermohonanController::class, 'cekStatus'])
     ->name('permohonan.cek.proses');
 
-
 /*
 |--------------------------------------------------------------------------
 | DASHBOARD REDIRECT BY ROLE
 |--------------------------------------------------------------------------
 */
-
 Route::middleware('auth')->get('/dashboard', function (Request $request) {
 
     $role = auth()->user()->role ?? 'user';
@@ -66,8 +63,7 @@ Route::middleware('auth')->get('/dashboard', function (Request $request) {
     }
 
     if ($role === 'admin') {
-        // 🔥 ADMIN PAKAI DASHBOARD SUPER ADMIN JUGA
-        return redirect()->route('super.admin.dashboard');
+        return redirect()->route('admin.dashboard'); // ✅ admin ke dashboard admin
     }
 
     Auth::logout();
@@ -78,28 +74,24 @@ Route::middleware('auth')->get('/dashboard', function (Request $request) {
 
 })->name('dashboard');
 
-
 /*
 |--------------------------------------------------------------------------
-| SUPER ADMIN AREA (SUPER ADMIN + ADMIN)
+| SUPER ADMIN AREA
 |--------------------------------------------------------------------------
 */
-
-Route::middleware(['auth'])
+Route::middleware(['auth','role:super_admin'])
     ->prefix('super-admin')
     ->name('super.admin.')
     ->group(function () {
 
-        Route::get('/manajemen-personel',
-            [\App\Http\Controllers\SuperAdmin\PersonelUmumController::class,'index'])
-            ->middleware('role:super_admin')
+        // ===== MENU: Manajemen Personel (view-only) =====
+        Route::get('/manajemen-personel', [PersonelUmumController::class,'index'])
             ->name('personel.umum.index');
 
-        Route::get('/manajemen-personel/{user}',
-            [\App\Http\Controllers\SuperAdmin\PersonelUmumController::class,'show'])
-            ->middleware('role:super_admin')
+        Route::get('/manajemen-personel/{user}', [PersonelUmumController::class,'show'])
             ->name('personel.umum.show');
 
+        // ===== DASHBOARD =====
         Route::get('/dashboard', function () {
 
             $personelInventaris = User::with('barangs')
@@ -107,44 +99,50 @@ Route::middleware(['auth'])
                 ->get();
 
             return view('super_admin.dashboard', [
+
+                // Personel
                 'totalPersonel' => User::count(),
                 'totalAdmin'    => User::where('role','admin')->count(),
+
+                // Barang
                 'totalBarang'    => Barang::count(),
                 'barangBaik'     => Barang::where('status','Baik')->count(),
                 'barangRusak'    => Barang::where('status','Rusak')->count(),
                 'barangDipinjam' => Barang::where('status','Dipinjam')->count(),
+
+                // Permohonan
                 'totalPermohonan' => Permohonan::count(),
                 'pending'         => Permohonan::where('status','Pending')->count(),
                 'disetujui'       => Permohonan::where('status','Disetujui')->count(),
                 'ditolak'         => Permohonan::where('status','Ditolak')->count(),
+
+                // Activity
                 'latestLogs' => ActivityLog::latest()->take(5)->get(),
+
+                // tabel inventaris personel
                 'personelInventaris' => $personelInventaris,
             ]);
 
         })->name('dashboard');
 
+        // ===== MANAJEMEN ADMIN (CRUD Admin & Super Admin) =====
         Route::get('/manajemen-admin', [PersonelController::class,'index'])
-            ->middleware('role:super_admin')
             ->name('personel.index');
 
         Route::post('/manajemen-admin', [PersonelController::class,'store'])
-            ->middleware('role:super_admin')
             ->name('personel.store');
 
-        Route::delete('/manajemen-admin/{user}', [PersonelController::class,'destroy'])
-            ->middleware('role:super_admin')
-            ->name('personel.delete');
-
         Route::get('/manajemen-admin/{user}/edit', [PersonelController::class,'edit'])
-            ->middleware('role:super_admin')
             ->name('personel.edit');
 
         Route::put('/manajemen-admin/{user}', [PersonelController::class,'update'])
-            ->middleware('role:super_admin')
             ->name('personel.update');
 
+        Route::delete('/manajemen-admin/{user}', [PersonelController::class,'destroy'])
+            ->name('personel.delete');
+
+        // ===== KATEGORI =====
         Route::resource('kategori', KategoriController::class)
-            ->middleware('role:super_admin')
             ->names([
                 'index'   => 'kategori.index',
                 'create'  => 'kategori.create',
@@ -155,6 +153,7 @@ Route::middleware(['auth'])
             ])
             ->except(['show']);
 
+        // ===== BARANG =====
         Route::resource('barang', BarangController::class)
             ->names([
                 'index'   => 'barang.index',
@@ -166,20 +165,49 @@ Route::middleware(['auth'])
             ])
             ->except(['show']);
 
+        // ===== PERMOHONAN =====
         Route::get('/permohonan', [PermohonanController::class,'index'])
             ->name('permohonan.index');
 
+        // ===== ACTIVITY LOG =====
         Route::get('/activity-log', [ActivityLogController::class,'index'])
             ->name('activity.index');
 });
 
+/*
+|--------------------------------------------------------------------------
+| ADMIN AREA
+|--------------------------------------------------------------------------
+| Dibuat lengkap biar route admin.* tidak error di layout admin
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth','role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+            ->name('dashboard');
+
+        // Placeholder routes (biar menu admin gak error dulu)
+        Route::get('/barang', function () {
+            return view('admin.barang.index');
+        })->name('barang.index');
+
+        Route::get('/permohonan', function () {
+            return view('admin.permohonan.index');
+        })->name('permohonan.index');
+
+        Route::get('/activity-log', function () {
+            return view('admin.activity.index');
+        })->name('activity.index');
+});
 
 /*
 |--------------------------------------------------------------------------
 | PROFILE
 |--------------------------------------------------------------------------
 */
-
 Route::middleware('auth')->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'edit'])
@@ -192,23 +220,9 @@ Route::middleware('auth')->group(function () {
         ->name('profile.destroy');
 });
 
-
 /*
 |--------------------------------------------------------------------------
-| ADMIN AREA (TETAP ADA, TIDAK DIHAPUS)
+| AUTH ROUTES
 |--------------------------------------------------------------------------
 */
-
-Route::middleware(['auth','role:admin'])
-    ->prefix('admin')
-    ->name('admin.')
-    ->group(function () {
-
-        Route::get('/dashboard',
-            [DashboardController::class, 'index'])
-            ->name('dashboard');
-
-});
-
-
 require __DIR__.'/auth.php';
