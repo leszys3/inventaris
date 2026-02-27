@@ -375,6 +375,42 @@ opacity:1 !important;
 visibility:visible !important;
 display:inline-block !important;
 }
+
+/* =========================
+   ✅ TAMBAHAN FIX KONTRAS DASHBOARD ADMIN
+   (tanpa ubah struktur lain)
+========================= */
+
+/* banyak dashboard admin pakai class "card card-dashboard" */
+.card-dashboard{
+border-radius:18px;
+border:1px solid rgba(0,0,0,.06);
+box-shadow:0 10px 25px rgba(0,0,0,.05);
+background:#ffffff;
+}
+
+/* pastikan semua bootstrap card ikut gelap */
+body.dark .card,
+body.dark .card-dashboard{
+background:var(--dark-card) !important;
+border:1px solid rgba(255,255,255,.10) !important;
+color:var(--dark-text) !important;
+box-shadow:0 18px 40px rgba(0,0,0,.55) !important;
+}
+
+/* teks kecil dalam card biar kebaca */
+body.dark .card .text-muted,
+body.dark .card-dashboard .text-muted{
+color:var(--dark-muted) !important;
+}
+
+/* tabel di dalam card biar tetap kontras */
+body.dark .card .table{
+color:#e2e8f0 !important;
+}
+body.dark .card .table thead th{
+color:#f8fafc !important;
+}
 </style>
 </head>
 <body>
@@ -389,6 +425,10 @@ display:inline-block !important;
   <a href="{{ route('admin.dashboard') }}">
     <i class="bi bi-grid-fill"></i> Dashboard
   </a>
+  
+  <a href="{{ route('admin.kategori.index') }}">
+    <i class="bi bi-tags-fill"></i> Kategori Barang
+ </a>
 
   <a href="{{ route('admin.barang.index') }}">
     <i class="bi bi-box-seam-fill"></i> Inventaris Barang

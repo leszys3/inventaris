@@ -36,12 +36,10 @@ body.dark .gov-header{
 }
 
 /* Label kecil */
-.gov-subtitle{
-  color:#64748b;
-}
+.gov-subtitle{ color:#64748b; }
 body.dark .gov-subtitle{ color:#cbd5e1; }
 
-/* Reveal halus (instansi: subtle) */
+/* Reveal halus */
 .reveal{
   opacity:0;
   transform: translateY(12px);
@@ -49,12 +47,12 @@ body.dark .gov-subtitle{ color:#cbd5e1; }
 }
 .reveal.in{ opacity:1; transform: translateY(0); }
 
-/* Card lebih formal */
+/* Card */
 .gov-card{
   border-radius:18px;
-  border:1px solid rgba(0,0,0,.08);
+  border:1px solid rgba(11,44,82,.18);
   background: rgba(255,255,255,.92);
-  box-shadow: var(--shadow);
+  box-shadow: 0 14px 34px rgba(0,0,0,.10);
   padding:18px;
 }
 body.dark .gov-card{
@@ -63,20 +61,29 @@ body.dark .gov-card{
   box-shadow: var(--shadowDark);
 }
 
+/* klik KPI */
+.gov-card.gov-clickable{
+  cursor:pointer;
+  transition: transform .18s var(--ease), box-shadow .18s var(--ease), border-color .18s var(--ease);
+}
+.gov-card.gov-clickable:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 18px 45px rgba(0,0,0,.14);
+  border-color: rgba(11,44,82,.30);
+}
+
 /* KPI */
 .kpi-title{
   font-size:13px;
   font-weight:700;
   color:#334155;
   margin-bottom:8px;
-  letter-spacing:.2px;
 }
 body.dark .kpi-title{ color:#f1f5f9; }
 
 .kpi-value{
   font-weight:800;
   font-variant-numeric: tabular-nums;
-  letter-spacing:.2px;
   margin:0;
 }
 .kpi-note{
@@ -84,24 +91,6 @@ body.dark .kpi-title{ color:#f1f5f9; }
   color:#64748b;
 }
 body.dark .kpi-note{ color:#cbd5e1; }
-
-/* Progress: rapi + halus */
-.progress{
-  height:12px;
-  border-radius:999px;
-  overflow:hidden;
-  background: rgba(100,116,139,.18);
-}
-body.dark .progress{ background: rgba(255,255,255,.08); }
-
-.progress-bar{
-  width:0%;
-  border-radius:999px;
-  transition: width var(--dur2) var(--ease);
-}
-.progress-wrap.in .progress-bar{
-  width: var(--w, 0%);
-}
 
 /* Activity list */
 .activity-item{
@@ -111,11 +100,49 @@ body.dark .progress{ background: rgba(255,255,255,.08); }
 body.dark .activity-item{ border-color: rgba(255,255,255,.08); }
 .activity-item:last-child{ border-bottom:none; }
 
-/* Buttons */
-.btn{
-  transition: transform .15s var(--ease);
+/* chart size */
+.chart-wrap{
+  height:280px;
+  position:relative;
 }
-.btn:active{ transform: scale(.99); }
+#chartBarang, #chartPermohonan{
+  width:100% !important;
+  height:280px !important;
+}
+
+/* info angka bawah chart */
+.breakdown{
+  margin-top:10px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.chip{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 10px;
+  border-radius:12px;
+  border:1px solid rgba(0,0,0,.08);
+  background: rgba(255,255,255,.65);
+  font-size:12px;
+}
+body.dark .chip{
+  background: rgba(15,23,42,.35);
+  border-color: rgba(255,255,255,.10);
+}
+.dot{
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  display:inline-block;
+}
+.no-data{
+  font-size:12px;
+  color:#64748b;
+  margin-bottom:8px;
+}
+body.dark .no-data{ color:#cbd5e1; }
 </style>
 
 <!-- ============ HEADER ============ -->
@@ -142,121 +169,95 @@ body.dark .activity-item{ border-color: rgba(255,255,255,.08); }
 
 <!-- ============ KPI UTAMA ============ -->
 <div class="row g-4 mb-4">
-  <div class="col-md-3 reveal">
-    <div class="gov-card">
+
+  <div class="col-md-4 reveal">
+    <div class="gov-card position-relative gov-clickable">
       <div class="kpi-title">Total Personel</div>
       <h2 class="kpi-value" data-count="{{ (int)$totalPersonel }}">{{ $totalPersonel }}</h2>
-      <div class="kpi-note">{{ $totalAdmin }} Admin aktif</div>
+      <div class="kpi-note">{{ $totalAdmin }} Personel Aktif</div>
+      <a href="{{ route('super.admin.personel.umum.index') }}" class="stretched-link" aria-label="Manajemen Personel"></a>
     </div>
   </div>
 
-  <div class="col-md-3 reveal">
-    <div class="gov-card">
+  <div class="col-md-4 reveal">
+    <div class="gov-card position-relative gov-clickable">
       <div class="kpi-title">Total Barang</div>
       <h2 class="kpi-value" data-count="{{ (int)$totalBarang }}">{{ $totalBarang }}</h2>
-      <div class="kpi-note">Inventaris terdaftar</div>
+      <div class="kpi-note">Baik: {{ $barangBaik }} | Rusak: {{ $barangRusak }}</div>
+      <a href="{{ route('super.admin.barang.index') }}" class="stretched-link" aria-label="Inventaris Barang"></a>
     </div>
   </div>
 
-  <div class="col-md-3 reveal">
-    <div class="gov-card">
+  <div class="col-md-4 reveal">
+    <div class="gov-card position-relative gov-clickable">
       <div class="kpi-title">Permohonan Pending</div>
       <h2 class="kpi-value text-warning" data-count="{{ (int)$pending }}">{{ $pending }}</h2>
       <div class="kpi-note">Menunggu persetujuan</div>
+      <a href="{{ route('super.admin.permohonan.index', ['status' => 'Pending']) }}" class="stretched-link" aria-label="Permohonan Pending"></a>
     </div>
   </div>
 
-  <div class="col-md-3 reveal">
-    <div class="gov-card">
+  <div class="col-md-4 reveal">
+    <div class="gov-card position-relative gov-clickable">
+      <div class="kpi-title">Permohonan Disetujui</div>
+      <h2 class="kpi-value text-success" data-count="{{ (int)$disetujui }}">{{ $disetujui }}</h2>
+      <div class="kpi-note">Total disetujui</div>
+      <a href="{{ route('super.admin.permohonan.index', ['status' => 'Disetujui']) }}" class="stretched-link" aria-label="Permohonan Disetujui"></a>
+    </div>
+  </div>
+
+  <div class="col-md-4 reveal">
+    <div class="gov-card position-relative gov-clickable">
       <div class="kpi-title">Permohonan Ditolak</div>
       <h2 class="kpi-value text-danger" data-count="{{ (int)$ditolak }}">{{ $ditolak }}</h2>
       <div class="kpi-note">Total ditolak</div>
+      <a href="{{ route('super.admin.permohonan.index', ['status' => 'Ditolak']) }}" class="stretched-link" aria-label="Permohonan Ditolak"></a>
     </div>
   </div>
+
+  <div class="col-md-4 reveal">
+    <div class="gov-card position-relative gov-clickable">
+      <div class="kpi-title">Barang Dipinjam</div>
+      <h2 class="kpi-value text-warning" data-count="{{ (int)$barangDipinjam }}">{{ $barangDipinjam }}</h2>
+      <div class="kpi-note">Sedang digunakan</div>
+      <a href="{{ route('super.admin.barang.index', ['status' => 'Dipinjam']) }}" class="stretched-link" aria-label="Barang Dipinjam"></a>
+    </div>
+  </div>
+
 </div>
 
-<!-- ============ RINGKASAN STATUS ============ -->
+<!-- ============ STATISTIK ============ -->
 <div class="row g-4 mb-4">
-  <div class="col-md-6 reveal">
-    <div class="gov-card progress-wrap">
-      <h6 class="fw-bold mb-3">Status Barang</h6>
+  <div class="col-md-6">
+    <div class="gov-card">
+      <h6 class="fw-bold mb-2">Statistik Status Barang</h6>
+      <div id="barangNoData" class="no-data" style="display:none;">Belum ada data (semua 0)</div>
 
-      @php
-        $wBaik = $totalBarang > 0 ? ($barangBaik/$totalBarang)*100 : 0;
-        $wPinjam = $totalBarang > 0 ? ($barangDipinjam/$totalBarang)*100 : 0;
-        $wRusak = $totalBarang > 0 ? ($barangRusak/$totalBarang)*100 : 0;
-      @endphp
-
-      <div class="mb-3">
-        <div class="d-flex justify-content-between small mb-1">
-          <span>Barang Baik</span>
-          <span class="text-muted">{{ $barangBaik }}</span>
-        </div>
-        <div class="progress">
-          <div class="progress-bar bg-success" style="--w: {{ $wBaik }}%"></div>
-        </div>
+      <div class="chart-wrap">
+        <canvas id="chartBarang"></canvas>
       </div>
 
-      <div class="mb-3">
-        <div class="d-flex justify-content-between small mb-1">
-          <span>Barang Dipinjam</span>
-          <span class="text-muted">{{ $barangDipinjam }}</span>
-        </div>
-        <div class="progress">
-          <div class="progress-bar bg-warning" style="--w: {{ $wPinjam }}%"></div>
-        </div>
-      </div>
-
-      <div>
-        <div class="d-flex justify-content-between small mb-1">
-          <span>Barang Rusak</span>
-          <span class="text-muted">{{ $barangRusak }}</span>
-        </div>
-        <div class="progress">
-          <div class="progress-bar bg-danger" style="--w: {{ $wRusak }}%"></div>
-        </div>
+      <div class="breakdown">
+        <div class="chip"><span class="dot" style="background:#22c55e"></span> Baik: <b>{{ $barangBaik }}</b></div>
+        <div class="chip"><span class="dot" style="background:#facc15"></span> Dipinjam: <b>{{ $barangDipinjam }}</b></div>
+        <div class="chip"><span class="dot" style="background:#ef4444"></span> Rusak: <b>{{ $barangRusak }}</b></div>
       </div>
     </div>
   </div>
 
-  <div class="col-md-6 reveal">
-    <div class="gov-card progress-wrap">
-      <h6 class="fw-bold mb-3">Status Permohonan</h6>
+  <div class="col-md-6">
+    <div class="gov-card">
+      <h6 class="fw-bold mb-2">Statistik Status Permohonan</h6>
+      <div id="permNoData" class="no-data" style="display:none;">Belum ada data (semua 0)</div>
 
-      @php
-        $wSetuju = $totalPermohonan > 0 ? ($disetujui/$totalPermohonan)*100 : 0;
-        $wPending = $totalPermohonan > 0 ? ($pending/$totalPermohonan)*100 : 0;
-        $wTolak = $totalPermohonan > 0 ? ($ditolak/$totalPermohonan)*100 : 0;
-      @endphp
-
-      <div class="mb-3">
-        <div class="d-flex justify-content-between small mb-1">
-          <span>Disetujui</span>
-          <span class="text-muted">{{ $disetujui }}</span>
-        </div>
-        <div class="progress">
-          <div class="progress-bar bg-success" style="--w: {{ $wSetuju }}%"></div>
-        </div>
+      <div class="chart-wrap">
+        <canvas id="chartPermohonan"></canvas>
       </div>
 
-      <div class="mb-3">
-        <div class="d-flex justify-content-between small mb-1">
-          <span>Pending</span>
-          <span class="text-muted">{{ $pending }}</span>
-        </div>
-        <div class="progress">
-          <div class="progress-bar bg-warning" style="--w: {{ $wPending }}%"></div>
-        </div>
-      </div>
-
-      <div>
-        <div class="d-flex justify-content-between small mb-1">
-          <span>Ditolak</span>
-          <span class="text-muted">{{ $ditolak }}</span>
-        </div>
-        <div class="progress">
-          <div class="progress-bar bg-danger" style="--w: {{ $wTolak }}%"></div>
-        </div>
+      <div class="breakdown">
+        <div class="chip"><span class="dot" style="background:#22c55e"></span> Disetujui: <b>{{ $disetujui }}</b></div>
+        <div class="chip"><span class="dot" style="background:#facc15"></span> Pending: <b>{{ $pending }}</b></div>
+        <div class="chip"><span class="dot" style="background:#ef4444"></span> Ditolak: <b>{{ $ditolak }}</b></div>
       </div>
     </div>
   </div>
@@ -301,85 +302,117 @@ body.dark .activity-item{ border-color: rgba(255,255,255,.08); }
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <script>
-/* ============ Animasi Instansi: HALUS & TIDAK BERLEBIHAN ============ */
-(function(){
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fmt = new Intl.NumberFormat('id-ID');
+document.addEventListener("DOMContentLoaded", function(){
 
-  // reveal + progress
-  const revealEls = document.querySelectorAll('.reveal');
-  const progressWraps = document.querySelectorAll('.progress-wrap');
+  let chartBarangInstance = null;
+  let chartPermInstance   = null;
 
-  if(reduce){
-    revealEls.forEach(el=>el.classList.add('in'));
-    progressWraps.forEach(w=>w.classList.add('in'));
-    document.querySelectorAll('[data-count]').forEach(el=>{
-      const t = parseInt(el.getAttribute('data-count')||'0',10) || 0;
-      el.textContent = fmt.format(t);
-    });
-    return;
+  function isDark(){
+    return document.body.classList.contains('dark');
   }
 
-  // Reveal observer
-  const io = new IntersectionObserver((entries)=>{
-    entries.forEach(e=>{
-      if(!e.isIntersecting) return;
-      e.target.classList.add('in');
-      io.unobserve(e.target);
-    });
-  }, {threshold: 0.15});
+  function chartTextColor(){
+    return isDark() ? '#e2e8f0' : '#334155';
+  }
 
-  revealEls.forEach((el,i)=>{
-    el.style.transitionDelay = (i * 80) + 'ms'; // stagger kecil
-    io.observe(el);
-  });
+  function renderCharts(){
+    const barangEl = document.getElementById('chartBarang');
+    const permEl   = document.getElementById('chartPermohonan');
 
-  // Progress animate saat terlihat
-  const io2 = new IntersectionObserver((entries)=>{
-    entries.forEach(e=>{
-      if(!e.isIntersecting) return;
-      e.target.classList.add('in');
-      io2.unobserve(e.target);
-    });
-  }, {threshold: 0.18});
+    if(chartBarangInstance){ chartBarangInstance.destroy(); chartBarangInstance = null; }
+    if(chartPermInstance){ chartPermInstance.destroy(); chartPermInstance = null; }
 
-  progressWraps.forEach(w=>io2.observe(w));
+    const baik = {{ (int)$barangBaik }};
+    const dip  = {{ (int)$barangDipinjam }};
+    const rus  = {{ (int)$barangRusak }};
+    const sumBarang = baik + dip + rus;
 
-  // Count-up lembut (pelan)
-  function easeOut(t){ return 1 - Math.pow(1 - t, 4); }
+    const setuju = {{ (int)$disetujui }};
+    const pend   = {{ (int)$pending }};
+    const tolak  = {{ (int)$ditolak }};
+    const sumPerm = setuju + pend + tolak;
 
-  const counted = new WeakSet();
-  const io3 = new IntersectionObserver((entries)=>{
-    entries.forEach(e=>{
-      if(!e.isIntersecting) return;
+    // ✅ kalau semua 0, tetap tampil 3 warna (biar gak jadi 1 bulatan abu)
+    const barangData = (sumBarang === 0) ? [1,1,1] : [baik, dip, rus];
+    const permData   = (sumPerm === 0) ? [1,1,1] : [setuju, pend, tolak];
 
-      e.target.querySelectorAll('[data-count]').forEach(el=>{
-        if(counted.has(el)) return;
-        counted.add(el);
+    // label always 3 kategori
+    const barangLabels = ['Baik','Dipinjam','Rusak'];
+    const permLabels   = ['Disetujui','Pending','Ditolak'];
 
-        const target = parseInt(el.getAttribute('data-count')||'0',10) || 0;
-        const dur = 1400;
-        const start = performance.now();
+    // show hint text
+    document.getElementById('barangNoData').style.display = (sumBarang === 0) ? 'block' : 'none';
+    document.getElementById('permNoData').style.display   = (sumPerm === 0) ? 'block' : 'none';
 
-        el.textContent = '0';
+    // tooltip: kalau semua 0, tooltip dimatiin biar gak misleading
+    const barangTooltip = (sumBarang !== 0);
+    const permTooltip   = (sumPerm !== 0);
 
-        function tick(now){
-          const p = Math.min(1,(now-start)/dur);
-          const val = Math.round(target * easeOut(p));
-          el.textContent = fmt.format(val);
-          if(p < 1) requestAnimationFrame(tick);
+    if(barangEl){
+      chartBarangInstance = new Chart(barangEl, {
+        type: 'pie',
+        data: {
+          labels: barangLabels,
+          datasets: [{
+            data: barangData,
+            backgroundColor: ['#22c55e','#facc15','#ef4444'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { color: chartTextColor(), usePointStyle:true }
+            },
+            tooltip: { enabled: barangTooltip }
+          }
         }
-        requestAnimationFrame(tick);
       });
+    }
 
-      io3.unobserve(e.target);
+    if(permEl){
+      chartPermInstance = new Chart(permEl, {
+        type: 'doughnut',
+        data: {
+          labels: permLabels,
+          datasets: [{
+            data: permData,
+            backgroundColor: ['#22c55e','#facc15','#ef4444'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '60%',
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { color: chartTextColor(), usePointStyle:true }
+            },
+            tooltip: { enabled: permTooltip }
+          }
+        }
+      });
+    }
+  }
+
+  renderCharts();
+
+  // ✅ kalau toggle dark mode dari dropdown layout, chart ikut update warna text
+  const themeBtn = document.getElementById('themeToggleBtn');
+  if(themeBtn){
+    themeBtn.addEventListener('click', function(){
+      setTimeout(renderCharts, 80);
     });
-  }, {threshold: 0.2});
-
-  // hitung di bagian KPI saja (row pertama)
-  document.querySelectorAll('.row.g-4.mb-4').forEach(r=>io3.observe(r));
-})();
+  }
+});
 </script>
 
 @endsection
